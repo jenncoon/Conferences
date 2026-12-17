@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table Challenge Leaderboard</title>
+<style>
+:root{--bg:#0E1A36;--panel:#14264D;--ink:#F4EFE0;--mute:#C9D3E6;--gold:#E3B341;--teal:#3FC7C2;--line:#3A507F;--ok:#7BE0A4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;overflow:hidden}
+.stripe{height:8px;background:linear-gradient(90deg,#F2994A,#E3B341,#3FC7C2)}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:2vh 4vw 1vh}
+h1{margin:0;font:700 clamp(28px,4.4vw,64px)/1.05 Georgia,"Times New Roman",serif}
+.sub{color:var(--teal);font:700 clamp(12px,1.3vw,20px) ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.stat{text-align:right;color:var(--mute);font-size:clamp(16px,2vw,30px)}
+.stat b{color:var(--gold);font-size:1.4em}
+#board{position:relative;margin:0 4vw}
+.row{position:absolute;left:0;right:0;height:var(--rh);display:grid;grid-template-columns:7ch 1fr auto auto;align-items:center;gap:2vw;padding:0 2vw;background:var(--panel);border:2px solid var(--line);border-radius:16px;transition:transform .7s cubic-bezier(.2,.8,.2,1),background .4s,border-color .4s}
+.row.done{border-color:var(--ok)}
+.row.flash{background:#2B3B6E;border-color:var(--gold)}
+.rank{font:700 clamp(22px,3.2vw,48px) Georgia,serif;color:var(--gold);text-align:center}
+.name{font-weight:700;font-size:clamp(20px,3vw,46px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pips{display:flex;gap:.6vw}
+.pip{width:clamp(14px,2.2vw,34px);height:clamp(22px,3.4vw,52px);border-radius:6px;border:2px solid var(--line)}
+.pip.on{background:var(--gold);border-color:var(--gold)}
+.row.done .pip.on{background:var(--ok);border-color:var(--ok)}
+.time{font:700 clamp(18px,2.6vw,40px) ui-monospace,Menlo,Consolas,monospace;min-width:6ch;text-align:right}
+.tag{font-size:.45em;color:var(--mute);display:block;font-family:system-ui,sans-serif;letter-spacing:.06em}
+.empty{margin:12vh 4vw;text-align:center;color:var(--mute);font-size:clamp(20px,2.6vw,40px)}
+footer{position:fixed;bottom:0;left:0;right:0;padding:6px 14px;display:flex;justify-content:space-between;color:#7d8db0;font-size:13px}
+footer button{background:none;border:1px solid #3A507F;color:#9fb0d3;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.row{transition:none}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+  <div><div class="sub">Lilly San Diego &middot; Table challenge</div><h1>The Case of the Missing Golden Pelican</h1></div>
+  <div class="stat" id="stat" aria-live="polite"></div>
+</header>
+<main id="board" aria-label="Leaderboard"></main>
+<div class="empty" id="empty">Waiting for the first table to start&hellip;</div>
+<footer><span id="status"></span><span><button id="clr" type="button">Hide earlier results</button> <button id="shw" type="button">Show all</button></span></footer>
+<script>
+'use strict';
+/* Paste the same Apps Script web app URL used in the escape room, or open this page with ?src=<url>. ?demo shows fake data. */
+const BOARD_URL = '';
+const qs = new URLSearchParams(location.search);
+let src = BOARD_URL; const q = qs.get('src'); if (q && /^https:\/\/script\.google\.com\//.test(q)) src = q;
+const demo = qs.has('demo');
+let MAX_ROWS = 10; const TOTAL = 8;
+const board = document.getElementById('board'), emptyEl = document.getElementById('empty');
+let rowH = 80, rows = new Map(), prev = {};
+let since = 0; try { since = +localStorage.getItem('pelican-board-since') || 0; } catch (e) {}
+
+function fmt(s){ s = Math.round(s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function rank(a){ // finished first by total time, then most rooms, then earliest to reach that room
+  return a.slice().sort((x,y)=> (y.done-x.done) || (x.done&&y.done ? x.sec-y.sec : (y.rooms-x.rooms) || (x.lastSolve-y.lastSolve)));
+}
+function layout(){
+  const avail = innerHeight - board.getBoundingClientRect().top - 40;
+  MAX_ROWS = Math.max(5, Math.min(12, Math.floor(avail / 72)));
+  rowH = Math.min(96, Math.floor(avail / MAX_ROWS) - 8);
+  board.style.setProperty('--rh', rowH + 'px');
+  board.style.height = (MAX_ROWS * (rowH + 8)) + 'px';
+}
+function draw(data){
+  data = (data || []).filter(r => r && r.id && (r.updated||0) >= since);
+  const sorted = rank(data);
+  const shown = sorted.slice(0, MAX_ROWS), keep = new Set(shown.map(r=>r.id));
+  for (const [id, el] of rows) if (!keep.has(id)) { el.remove(); rows.delete(id); }
+  shown.forEach((r, i) => {
+    let el = rows.get(r.id);
+    if (!el) {
+      el = document.createElement('div'); el.className = 'row';
+      el.innerHTML = '<div class="rank"></div><div class="name"></div><div class="pips"></div><div class="time"></div>';
+      const p = el.querySelector('.pips'); for (let k=0;k<TOTAL;k++){ const d=document.createElement('span'); d.className='pip'; p.append(d); }
+      el.style.transform = 'translateY(' + (MAX_ROWS*(rowH+8)) + 'px)';
+      board.append(el); rows.set(r.id, el);
+      void el.offsetWidth;
+    }
+    el.querySelector('.rank').textContent = i + 1;
+    el.querySelector('.name').textContent = r.table;       // textContent only: names come from phones
+    el.querySelectorAll('.pip').forEach((d,k)=>d.classList.toggle('on', k < r.rooms));
+    el.classList.toggle('done', !!r.done);
+    const t = el.querySelector('.time');
+    t.textContent = ''; const tag = document.createElement('span'); tag.className = 'tag';
+    if (r.done) { t.append(fmt(r.sec)); tag.textContent = 'FINISHED' + (r.hints ? ' \u00B7 ' + r.hints + ' hint' + (r.hints>1?'s':'') : ''); }
+    else { t.append(r.rooms + '/' + TOTAL); tag.textContent = r.rooms ? 'rooms solved' : 'just started'; }
+    t.append(tag);
+    el.style.transform = 'translateY(' + (i * (rowH + 8)) + 'px)';
+    if (prev[r.id] !== undefined && prev[r.id] !== r.rooms) { el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1800); }
+    prev[r.id] = r.rooms;
+  });
+  const fin = data.filter(r=>r.done).length;
+  document.getElementById('stat').innerHTML = '';
+  const b = document.createElement('b'); b.textContent = fin; document.getElementById('stat').append(b, ' of ' + data.length + (data.length === 1 ? ' table' : ' tables') + ' finished');
+  emptyEl.hidden = data.length > 0;
+}
+async function poll(){
+  const st = document.getElementById('status');
+  try {
+    const res = await fetch(src + (src.includes('?')?'&':'?') + 't=' + Date.now(), {cache:'no-store'});
+    draw(await res.json()); st.textContent = 'Updated ' + new Date().toLocaleTimeString();
+  } catch (e) { st.textContent = 'Reconnecting\u2026'; }
+}
+function startDemo(){
+  const names = ['Table 1','Table 2','Table 3','Table 4','Table 5','Table 6','Table 7','Table 8','Table 9'];
+  const t0 = Date.now(); const st = names.map((n,i)=>({id:'d'+i,table:n,rooms:0,sec:0,lastSolve:0,hints:0,done:false,updated:Date.now(),pace:25+Math.random()*30}));
+  setInterval(()=>{ const s=(Date.now()-t0)/1000*6; st.forEach(x=>{ if(x.done) return; x.sec=Math.round(s); const r=Math.min(TOTAL,Math.floor(s/x.pace)); if(r>x.rooms){ x.rooms=r; x.lastSolve=x.sec; x.updated=Date.now(); if(r===TOTAL){ x.done=true; x.hints=Math.floor(Math.random()*3);} } }); draw(st.map(x=>({...x}))); document.getElementById('status').textContent='Demo data'; },1000);
+}
+document.getElementById('clr').onclick = () => { since = Date.now(); try{ localStorage.setItem('pelican-board-since', since); }catch(e){} poll(); };
+document.getElementById('shw').onclick = () => { since = 0; try{ localStorage.removeItem('pelican-board-since'); }catch(e){} poll(); };
+addEventListener('resize', ()=>{ layout(); }); layout();
+if (demo) startDemo();
+else if (!src) { emptyEl.textContent = 'Add your Apps Script URL (BOARD_URL, or ?src=...) to show results.'; }
+else { poll(); setInterval(poll, 3000); }
+</script>
+</body>
+</html>
