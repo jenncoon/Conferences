@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Teaching Professor: Presentations | Jennifer Coon</title>
-<meta name="description" content="Slides and interactive activities from Jennifer Coon's presentations at Teaching Professor conferences.">
+<title>Conference Presentations | Jennifer Coon</title>
+<meta name="description" content="Slides, interactive activities and design briefs from Jennifer Coon's conference presentations.">
 <style>
 /* ===== COLORS: change these values to restyle the whole page ===== */
 :root{
@@ -15,7 +15,7 @@
   --band-soft:#D6EDE0;
   --heading:#124D3A;  /* headings */
   --link:#1F6B4E;     /* links */
-  --panel:#E4F3EA;    /* conference panels */
+  --panel:#E4F3EA;    /* presentation panels */
   --rule:#B9D9C6;     /* divider lines */
 }
 /* ================================================================= */
@@ -57,8 +57,8 @@ footer{background:var(--band);color:var(--band-soft);padding:26px 0 34px;font-si
 
 <header>
   <div class="wrap">
-    <h1>The Teaching Professor</h1>
-    <p>Slides and interactive activities from my presentations at Teaching Professor conferences. Choose a conference to see its presentations and files.</p>
+    <h1>Conference Presentations</h1>
+    <p>Slides, interactive activities and design briefs from my conference presentations. Choose a conference to see its presentations and files.</p>
   </div>
 </header>
 
@@ -72,7 +72,112 @@ footer{background:var(--band);color:var(--band-soft);padding:26px 0 34px;font-si
 <main id="main">
   <div class="wrap">
 
-    <!-- ============ CONFERENCE 1 ============ -->
+    <!-- ============ HOW TO ADD A CONFERENCE ============
+         1. Copy any <section class="conf"> block below and paste it where you want it to appear.
+         2. Change the id, the aria-labelledby, the h2 id and the name. The "Jump to" list builds itself.
+         3. For each presentation, copy a <div class="pres"> block. Delete any link line you do not need.
+         4. To show a "coming soon" message instead of links, use the <p class="soon"> line and delete the <ul>.
+         Conferences are listed newest first (latest date at the top). Move a whole section up or down to reorder.
+         ==================================================== -->
+
+    <!-- ============ TACTYC (placeholder) ============ -->
+    <section class="conf" id="tactyc-2027" aria-labelledby="tactyc-2027-h">
+      <h2 id="tactyc-2027-h">TACTYC 2027</h2>
+      <p class="meta">May 2027 &middot; Location to be added</p>
+
+      <div class="pres">
+        <h3>Presentation title to be added</h3>
+        <p class="time">Day and time to be added</p>
+        <p class="soon">Slides and activities will be posted after the session.</p>
+      </div>
+    </section>
+
+    <!-- ============ AARE (placeholder) ============ -->
+    <section class="conf" id="aare" aria-labelledby="aare-h">
+      <h2 id="aare-h">AARE 2027</h2>
+      <p class="meta">March 10 to 12, 2027 &middot; Dallas/Richardson, Texas</p>
+
+      <div class="pres">
+        <h3>Presentation title to be added</h3>
+        <p class="time">Day and time to be added</p>
+        <p class="soon">Slides and activities will be posted after the session.</p>
+      </div>
+    </section>
+
+    <!-- ============ TxDLA (placeholder) ============ -->
+    <section class="conf" id="txdla" aria-labelledby="txdla-h">
+      <h2 id="txdla-h">TxDLA Digital Learning Conference 2027</h2>
+      <p class="meta">March 8 to 10, 2027 &middot; Denton, Texas</p>
+
+      <div class="pres">
+        <h3>Presentation title to be added</h3>
+        <p class="time">Day and time to be added</p>
+        <p class="soon">Slides and activities will be posted after the session.</p>
+      </div>
+    </section>
+
+    <!-- ============ TCCTA (placeholder) ============ -->
+    <section class="conf" id="tccta" aria-labelledby="tccta-h">
+      <h2 id="tccta-h">TCCTA 2027</h2>
+      <p class="meta">February 4 to 6, 2027 &middot; Austin, Texas</p>
+
+      <div class="pres">
+        <h3>Presentation title to be added</h3>
+        <p class="time">Day and time to be added</p>
+        <p class="soon">Slides and activities will be posted after the session.</p>
+      </div>
+    </section>
+
+    <!-- ============ LILLY CONFERENCE SAN DIEGO (placeholder) ============ -->
+    <section class="conf" id="lilly-san-diego-2027" aria-labelledby="lilly-san-diego-2027-h">
+      <h2 id="lilly-san-diego-2027-h">Lilly Conference San Diego 2027</h2>
+      <p class="meta">January 7, 2027 &middot; San Diego, California</p>
+
+      <div class="pres">
+        <h3>Building Games That Survive the Modality Switch: AI-Assisted Backward Design for Exam Review</h3>
+        <p class="time">3:40 PM Pacific</p>
+        <ul class="links">
+          <li><b>Slides:</b> <a href="lilly-san-diego-2027/slides.pptx">Presentation (PowerPoint)</a></li>
+          <li><b>Game:</b> <a href="lilly-san-diego-2027/golden-pelican/">Play The Case of the Missing Golden Pelican</a></li>
+          <li><b>Design brief:</b> <a href="lilly-san-diego-2027/design-brief/">Build your own design brief</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ AI IN EDUCATION CONFERENCE ============ -->
+    <section class="conf" id="ai-in-education" aria-labelledby="ai-in-education-h">
+      <h2 id="ai-in-education-h">AI in Education Conference 2026</h2>
+      <p class="meta">December 1 to 2, 2026 &middot; Virtual</p>
+
+      <div class="pres">
+        <h3>A Five-Part Audit for Redesigning Your Course with AI</h3>
+        <p class="time">December 1 &middot; 11:15 AM to 12:00 PM</p>
+        <ul class="links">
+          <li><b>Presentation:</b> <a href="ai-in-education-2026/five-part-audit/">A Five-Part Audit for Redesigning Your Course with AI (interactive)</a></li>
+        </ul>
+      </div>
+
+      <div class="pres">
+        <h3>A Recurring Character, Not Just a Recurring Announcement</h3>
+        <p class="time">December 1 &middot; 1:30 to 2:15 PM</p>
+        <ul class="links">
+          <li><b>Slides:</b> <a href="ai-in-education-2026/recurring-character/slides-130.pptx">Presentation (PowerPoint)</a></li>
+          <li><b>Activity:</b> <a href="ai-in-education-2026/recurring-character/">Build your own story series outline</a></li>
+        </ul>
+      </div>
+
+      <div class="pres">
+        <h3>Same Game, Different Rooms: AI as a Co-Designer</h3>
+        <p class="time">December 2 &middot; 12:30 to 1:15 PM</p>
+        <ul class="links">
+          <li><b>Slides:</b> <a href="ai-in-education-2026/same-game-different-rooms/slides-1230.pptx">Presentation (PowerPoint)</a></li>
+          <li><b>Game:</b> <a href="ai-in-education-2026/holiday-heist/">Play Silent Night: A Holiday Heist</a></li>
+          <li><b>Design brief:</b> <a href="ai-in-education-2026/design-brief/">Build your own design brief</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ TEACHING PROFESSOR ONLINE CONFERENCE ============ -->
     <section class="conf" id="tpoc-2026" aria-labelledby="tpoc-2026-h">
       <h2 id="tpoc-2026-h">Teaching Professor Online Conference 2026</h2>
       <p class="meta">October 21, 2026 &middot; Virtual</p>
@@ -95,53 +200,6 @@ footer{background:var(--band);color:var(--band-soft);padding:26px 0 34px;font-si
         </ul>
       </div>
     </section>
-
-    <!-- ============ CONFERENCE 2 ============ -->
-    <section class="conf" id="ai-in-education" aria-labelledby="ai-in-education-h">
-      <h2 id="ai-in-education-h">AI in Education Conference</h2>
-      <p class="meta">December 1 to 2, 2026</p>
-      <div class="pres">
-        <h3>A Five-Part Audit for Redesigning Your Course with AI</h3>
-        <p class="time">December 1 &middot; 11:15 AM to 12:00 PM</p>
-        <ul class="links">
-  <ul class="links">
-  <li><b>Presentation:</b> <a href="ai-in-education-2026/five-part-audit/">A Five-Part Audit for Redesigning Your Course with AI (interactive)</a></li>
-</ul>
-      </div>
-      <div class="pres">
-        <h3>A Recurring Character, Not Just a Recurring Announcement</h3>
-        <p class="time">December 1 &middot; 1:30 to 2:15 PM</p>
-        <ul class="links">
-  <li><b>Slides:</b> <a href="ai-in-education-2026/recurring-character/slides-130.pptx">Presentation (PowerPoint)</a></li>
-  <li><b>Activity:</b> <a href="ai-in-education-2026/recurring-character/">Build your own story series outline</a></li>
-</ul>
-      </div>
-      <div class="pres">
-        <h3>Same Game, Different Rooms: AI as a Co-Designer</h3>
-        <p class="time">December 2 &middot; 12:30 to 1:15 PM</p>
-        <ul class="links">
-  <li><b>Slides:</b> <a href="ai-in-education-2026/same-game-different-rooms/slides-1230.pptx">Presentation (PowerPoint)</a></li>
-  <li><b>Game:</b> <a href="ai-in-education-2026/holiday-heist/">Play Silent Night: A Holiday Heist</a></li>
-  <li><b>Design brief:</b> <a href="ai-in-education-2026/design-brief/">Build your own design brief</a></li>
-</ul>
-      </div>
-    </section>
-
-    <!-- ============ CONFERENCES 3 TO 5: remove the comment markers around a block, then edit the name ============ -->
-    <!--
-    <section class="conf" id="conference-3" aria-labelledby="conference-3-h">
-      <h2 id="conference-3-h">CONFERENCE NAME</h2>
-      <p class="meta">Date &middot; Location</p>
-      <div class="pres">
-        <h3>Presentation title</h3>
-        <p class="time">Time</p>
-        <ul class="links">
-          <li><b>Slides:</b> <a href="folder-name/file.pptx">Presentation (PowerPoint)</a></li>
-          <li><b>Activity:</b> <a href="folder-name/">Interactive activity</a></li>
-        </ul>
-      </div>
-    </section>
-    -->
 
   </div>
 </main>
