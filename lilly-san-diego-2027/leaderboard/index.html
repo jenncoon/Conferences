@@ -44,7 +44,7 @@ footer button{background:none;border:1px solid #3A507F;color:#9fb0d3;border-radi
 <script>
 'use strict';
 /* Paste the same Apps Script web app URL used in the escape room, or open this page with ?src=<url>. ?demo shows fake data. */
-const BOARD_URL = '';
+const BOARD_URL = 'https://script.google.com/macros/s/AKfycbxGEMG4c24720oEAFXPYED0lmzRyfhFy0IS9ixMsBXnnQndf117hnEECiqXNQhYMUkz/exec';
 const qs = new URLSearchParams(location.search);
 let src = BOARD_URL; const q = qs.get('src'); if (q && /^https:\/\/script\.google\.com\//.test(q)) src = q;
 const demo = qs.has('demo');
