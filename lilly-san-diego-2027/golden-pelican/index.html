@@ -64,7 +64,9 @@ p{margin:0 0 .8em}
 .bin.hot{border-color:var(--gold);background:#1c2a52}
 .bin h3{font-size:1.05rem}
 .bin small{display:block;color:var(--mute);margin-bottom:6px}
-.cardx{touch-action:none;user-select:none;-webkit-user-select:none;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:8px 10px;text-align:left;font-size:.95rem;line-height:1.3;max-width:100%}
+.cardx{touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;align-items:stretch;gap:8px;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:0 10px 0 0;text-align:left;font-size:.95rem;line-height:1.3;max-width:100%;min-height:48px}
+.cardx>span:last-child{padding:8px 0;align-self:center}
+.grip{touch-action:none;flex:none;width:34px;border-radius:8px 0 0 8px;background:radial-gradient(circle,#9db0d8 2.2px,transparent 2.8px) center/11px 11px repeat;background-color:#0F1D40;cursor:grab}
 .cardx.sel{border-color:var(--gold);box-shadow:0 0 0 3px #E3B34155}
 .cardx.dragging{opacity:.3}
 .cardx.ok{border-color:var(--ok)}.cardx.bad{border-color:var(--red)}
@@ -111,12 +113,12 @@ ul.facts li{margin:.35em 0}
 /* reorder */
 .ord{list-style:none;padding:0;margin:10px 0}
 .ord li{display:flex;gap:8px;align-items:stretch;margin:6px 0}
-.ord .it{flex:1;touch-action:none;user-select:none;-webkit-user-select:none;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+.ord .it{flex:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
 .ord .mv{width:48px;border-radius:10px;border:2px solid var(--line);background:#0F1D40;font-size:1.2rem}
 .ord li.drag .it{opacity:.35}
 .ord li.ok .it{border-color:var(--ok)}
 .tiles{display:flex;gap:6px;justify-content:center;margin:14px 0;flex-wrap:nowrap}
-.tl{flex:1 1 0;min-width:0;max-width:56px;height:3.4rem;border-radius:8px;border:2px solid var(--gold);background:#2B2A3A;color:var(--gold);font-family:var(--ffh);font-weight:700;font-size:1.6rem;padding:0;touch-action:none;user-select:none;padding:0}
+.tl{flex:1 1 0;min-width:0;max-width:56px;height:3.4rem;border-radius:8px;border:2px solid var(--gold);background:#2B2A3A;color:var(--gold);font-family:var(--ffh);font-weight:700;font-size:1.6rem;padding:0;touch-action:manipulation;user-select:none;padding:0}
 .tl.sel{background:var(--gold);color:#0E1A36}
 /* notebook */
 #nb,#st{position:fixed;inset:0;background:#000b;z-index:60;display:none;align-items:flex-end;justify-content:center}
@@ -233,7 +235,8 @@ function draggable(node, o){
   const stopAuto=()=>{ if(auto){ clearInterval(auto); auto=null; } };
   const startAuto=()=>{ if(auto) return; auto=setInterval(()=>{ if(!lastE||!drag) return; const y=lastE.clientY, vh=window.innerHeight; if(y<90) window.scrollBy(0,-14); else if(y>vh-90) window.scrollBy(0,14); if(o.onMove) o.onMove(document.elementFromPoint(lastE.clientX,lastE.clientY),lastE); },16); };
   const end = ()=>{ stopAuto(); if(ghost){ghost.remove();ghost=null;} node.classList.remove('dragging'); sx=null; pid=null; drag=false; o.onEnd&&o.onEnd(); };
-  node.addEventListener('pointerdown', e=>{ if (e.button>0) return; sx=e.clientX; sy=e.clientY; pid=e.pointerId; try{node.setPointerCapture(pid);}catch(_){} });
+  node.addEventListener('pointerdown', e=>{ if (e.button>0) return;
+    if (e.pointerType==='touch' && (o.touch===false || (o.handle && !(e.target.closest && e.target.closest(o.handle))))) return; /* touch drags only from the grip; the rest of the card scrolls the page */ sx=e.clientX; sy=e.clientY; pid=e.pointerId; try{node.setPointerCapture(pid);}catch(_){} });
   node.addEventListener('pointermove', e=>{
     if (pid!==e.pointerId || sx==null) return;
     if (!drag && Math.hypot(e.clientX-sx, e.clientY-sy) > 8){
@@ -331,12 +334,12 @@ ROOMS.push({
     const msg = h('p',{class:'msg','aria-live':'polite'});
     const area = h('div',{});
     const fb = h('div',{});
-    root.append(h('p',{class:'story'},'Drag each note into a bin. Or tap a note, then tap a bin.'), area, msg, h('button',{class:'btn',type:'button',onclick:verify},'Check my sorting'), fb);
+    root.append(h('p',{class:'story'},'On a phone, drag a note by its dotted grip, or tap the note and then tap a bin. The rest of the screen scrolls normally.'), area, msg, h('button',{class:'btn',type:'button',onclick:verify},'Check my sorting'), fb);
     function put(id, dest){ place[id]=dest; sel=null; marks={}; fb.innerHTML=''; draw(); }
     function destOf(el){ const b = el && el.closest && el.closest('[data-bin]'); return b ? b.dataset.bin : null; }
     function cardEl(it){
-      const n = h('button',{type:'button',class:'cardx'+(sel===it.id?' sel':'')+(marks[it.id]?' '+marks[it.id]:''),'aria-pressed':sel===it.id?'true':'false'}, it.t);
-      draggable(n,{ onTap:()=>{ sel = sel===it.id?null:it.id; draw(); }, onMove:(t)=>{ area.querySelectorAll('.bin').forEach(b=>b.classList.remove('hot')); const d=t&&t.closest&&t.closest('.bin'); if(d) d.classList.add('hot'); },
+      const n = h('button',{type:'button',class:'cardx'+(sel===it.id?' sel':'')+(marks[it.id]?' '+marks[it.id]:''),'aria-pressed':sel===it.id?'true':'false'}, h('span',{class:'grip','aria-hidden':'true'}), h('span',{},it.t));
+      draggable(n,{ handle:'.grip', onTap:()=>{ sel = sel===it.id?null:it.id; draw(); }, onMove:(t)=>{ area.querySelectorAll('.bin').forEach(b=>b.classList.remove('hot')); const d=t&&t.closest&&t.closest('.bin'); if(d) d.classList.add('hot'); },
         onDrop:(t)=>{ const d=destOf(t); if(d) put(it.id,d); }, onEnd:()=>area.querySelectorAll('.bin').forEach(b=>b.classList.remove('hot')) });
       return n;
     }
@@ -558,7 +561,7 @@ ROOMS.push({
       ol.innerHTML='';
       order.forEach((ev,i)=>{
         const it=h('button',{type:'button',class:'it','aria-label':`Position ${i+1}: ${ev.t}`},(i+1)+'. '+ev.t);
-        draggable(it,{ onMove:(t)=>{ ol.querySelectorAll('li').forEach(l=>l.classList.remove('hot')); }, onDrop:(t,e)=>{
+        draggable(it,{ touch:false, onMove:(t)=>{ ol.querySelectorAll('li').forEach(l=>l.classList.remove('hot')); }, onDrop:(t,e)=>{
           const li=t&&t.closest&&t.closest('li[data-i]'); if(!li) return; const j=+li.dataset.i; if(j===i) return; const r=li.getBoundingClientRect(); let to=j+(e.clientY>r.top+r.height/2?1:0); const arr=order.slice(); arr.splice(i,1); if(to>i) to--; arr.splice(to,0,ev); order=arr; drawO(); } });
         const up=h('button',{type:'button',class:'mv','aria-label':'Move up: '+ev.t,disabled:i===0,onclick:()=>{ [order[i-1],order[i]]=[order[i],order[i-1]]; drawO(); }},'\u25B2');
         const dn=h('button',{type:'button',class:'mv','aria-label':'Move down: '+ev.t,disabled:i===order.length-1,onclick:()=>{ [order[i+1],order[i]]=[order[i],order[i+1]]; drawO(); }},'\u25BC');
@@ -566,7 +569,7 @@ ROOMS.push({
       });
     }
     drawO();
-    root.append(h('h2',{},'Step 1: Rebuild the night'),h('p',{class:'story'},'Earliest at the top. Drag, or use the arrows.'),ol,msg,
+    root.append(h('h2',{},'Step 1: Rebuild the night'),h('p',{class:'story'},'Earliest at the top. Use the arrows (or drag with a mouse).'),ol,msg,
       h('button',{class:'btn',type:'button',onclick:()=>{
         const ok=order.every((e,i)=>e.k===i+1);
         if(ok){ msg.className='msg good'; msg.textContent='The night is rebuilt: crew out, booth out, beep, ferry ticket, missing trophy.'; [...ol.querySelectorAll('li')].forEach(l=>l.classList.add('ok')); step2.hidden=false; step2.scrollIntoView({behavior:'smooth',block:'start'}); say('Step 2 unlocked'); }
@@ -576,7 +579,7 @@ ROOMS.push({
     const target='SKYLINE'; let tiles=shuffleFixed(S.letters.length===7?S.letters.slice():target.split(''),3); if(tiles.join('')===target) tiles.reverse(); let sel=-1;
     const row=h('div',{class:'tiles',role:'group','aria-label':'Keycard letters. Tap one tile, then another to swap.'}); const m2=h('p',{class:'msg','aria-live':'polite'});
     function drawT(){ row.innerHTML=''; tiles.forEach((c,i)=>{ const t=h('button',{type:'button',class:'tl'+(sel===i?' sel':''),'aria-label':'Letter '+c+', position '+(i+1)+(sel===i?', selected':'')},c);
-      draggable(t,{ onTap:()=>{ if(sel<0){ sel=i; } else if(sel===i){ sel=-1; } else { [tiles[sel],tiles[i]]=[tiles[i],tiles[sel]]; sel=-1; } drawT(); check(); },
+      draggable(t,{ touch:false, onTap:()=>{ if(sel<0){ sel=i; } else if(sel===i){ sel=-1; } else { [tiles[sel],tiles[i]]=[tiles[i],tiles[sel]]; sel=-1; } drawT(); check(); },
         onDrop:(el,e)=>{ const tt=el&&el.closest&&el.closest('.tl'); if(!tt) return; const j=[...row.children].indexOf(tt); if(j<0||j===i) return; [tiles[i],tiles[j]]=[tiles[j],tiles[i]]; sel=-1; drawT(); check(); } });
       row.append(t); }); }
     function check(){ if(tiles.join('')===target){ m2.className='msg good'; m2.textContent='SKYLINE. The Golden Pelican is on the Skyline Terrace.'; api.finish(); } }
